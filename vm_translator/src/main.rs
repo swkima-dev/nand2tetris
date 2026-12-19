@@ -1,6 +1,7 @@
-use std::path::PathBuf;
-
+use anyhow::Result;
 use clap::Parser;
+use std::path::PathBuf;
+use vm_translator::translator::translate;
 
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
@@ -9,9 +10,9 @@ struct Args {
     path: PathBuf,
 }
 
-fn main() {
+fn main() -> Result<()> {
     let args = Args::parse();
-    println!("Path: {}", args.path.into_string().unwrap());
+    translate(&args.path)
 }
 
 fn filename_parser(arg: &str) -> Result<PathBuf, String> {

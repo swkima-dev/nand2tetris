@@ -1,4 +1,2 @@
     Checking vm_translator v0.1.0 (/home/swkima/Develop/nand2tetris/vm_translator)
-error: could not compile `vm_translator` (bin "vm_translator") due to 3 previous errors; 1 warning emitted
-warning: build failed, waiting for other jobs to finish...
-error: could not compile `vm_translator` (bin "vm_translator" test) due to 3 previous errors; 1 warning emitted
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s

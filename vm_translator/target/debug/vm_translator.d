@@ -1,1 +1,1 @@
-/home/swkima/Develop/nand2tetris/vm_translator/target/debug/vm_translator: /home/swkima/Develop/nand2tetris/vm_translator/src/main.rs
+/home/swkima/Develop/nand2tetris/vm_translator/target/debug/vm_translator: /home/swkima/Develop/nand2tetris/vm_translator/src/lib.rs /home/swkima/Develop/nand2tetris/vm_translator/src/main.rs /home/swkima/Develop/nand2tetris/vm_translator/src/parser.rs /home/swkima/Develop/nand2tetris/vm_translator/src/translator.rs
