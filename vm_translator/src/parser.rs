@@ -84,7 +84,6 @@ impl FromStr for Command {
 
 pub struct Parser {
     commands: Vec<Command>,
-    index: usize,
 }
 
 impl Parser {
@@ -103,7 +102,7 @@ impl Parser {
             }
         }
 
-        Ok(Self { commands, index: 0 })
+        Ok(Self { commands })
     }
 
     fn parse(line: &str) -> Result<Option<Command>, CommandParseError> {
@@ -121,17 +120,12 @@ impl Parser {
     }
 }
 
-impl Iterator for Parser {
-    type Item = Command;
+impl<'a> IntoIterator for &'a Parser {
+    type Item = &'a Command;
+    type IntoIter = std::slice::Iter<'a, Command>;
 
-    fn next(&mut self) -> Option<Self::Item> {
-        if self.index < self.commands.len() {
-            let item = self.commands[self.index].clone();
-            self.index += 1;
-            Some(item)
-        } else {
-            None
-        }
+    fn into_iter(self) -> Self::IntoIter {
+        self.commands.iter()
     }
 }
 
@@ -152,7 +146,7 @@ mod tests {
     use super::*;
 
     fn parse_str(src: &str) -> Result<Vec<Command>, CommandParseError> {
-        Parser::from_reader(src.as_bytes()).map(|p| p.collect())
+        Parser::from_reader(src.as_bytes()).map(|p| (&p).into_iter().cloned().collect())
     }
 
     #[test]

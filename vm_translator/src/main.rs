@@ -1,7 +1,7 @@
 use anyhow::Result;
 use clap::Parser;
 use std::path::PathBuf;
-use vm_translator::translator::translate;
+use vm_translator::translate;
 
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
