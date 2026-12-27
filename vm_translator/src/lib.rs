@@ -2,7 +2,7 @@ mod hack;
 mod parser;
 mod translator;
 
-use crate::{parser::Parser, translator::Translator};
+use crate::{parser::Parser, translator::translate_all};
 use anyhow::Result;
 use std::{fs::File, io::BufReader, path::Path};
 
@@ -11,7 +11,7 @@ pub fn translate(path: &Path) -> Result<()> {
 
     let parsed = Parser::from_reader(BufReader::new(file)).unwrap();
 
-    let translated = Translator::from_parser(&parsed);
+    let translated = translate_all(&parsed);
 
     for command in translated {
         println!("{}", command);

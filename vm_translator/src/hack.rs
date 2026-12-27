@@ -33,3 +33,27 @@ impl fmt::Display for HackInstruction {
         }
     }
 }
+
+pub fn a_inst(symbol: impl Into<String>) -> HackInstruction {
+    HackInstruction::A(symbol.into())
+}
+
+pub fn assign_inst(dest: &str, comp: &str) -> HackInstruction {
+    HackInstruction::C {
+        dest: Some(dest.to_string()),
+        comp: comp.to_string(),
+        jump: None,
+    }
+}
+
+pub fn jump_inst(comp: &str, jump: &str) -> HackInstruction {
+    HackInstruction::C {
+        dest: None,
+        comp: comp.to_string(),
+        jump: Some(jump.to_string()),
+    }
+}
+
+pub fn l_inst(symbol: impl Into<String>) -> HackInstruction {
+    HackInstruction::L(symbol.into())
+}
