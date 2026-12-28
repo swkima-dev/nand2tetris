@@ -30,7 +30,8 @@ impl Translator {
                 | Segment::Local
                 | Segment::This
                 | Segment::That
-                | Segment::Temp => {
+                | Segment::Temp
+                | Segment::Pointer => {
                     self.push_from_segment(segment, index);
                 }
                 _ => unimplemented!(),
@@ -41,7 +42,8 @@ impl Translator {
                 | Segment::Local
                 | Segment::This
                 | Segment::That
-                | Segment::Temp => {
+                | Segment::Temp
+                | Segment::Pointer => {
                     self.pop_to_segment(segment, index);
                 }
                 _ => unimplemented!(),
@@ -168,11 +170,12 @@ impl Translator {
             Segment::This => "THIS",
             Segment::That => "THAT",
             Segment::Temp => "5",
+            Segment::Pointer => "3",
             _ => unreachable!(),
         };
 
         self.push(a_inst(base_address_label));
-        if *symbol == Segment::Temp {
+        if *symbol == Segment::Temp || *symbol == Segment::Pointer {
             self.push(assign_inst("D", "A"))
         } else {
             self.push(assign_inst("D", "M"));
@@ -192,11 +195,12 @@ impl Translator {
             Segment::This => "THIS",
             Segment::That => "THAT",
             Segment::Temp => "5",
+            Segment::Pointer => "3",
             _ => unreachable!(),
         };
 
         self.push(a_inst(base_address_label));
-        if *symbol == Segment::Temp {
+        if *symbol == Segment::Temp || *symbol == Segment::Pointer {
             self.push(assign_inst("D", "A"))
         } else {
             self.push(assign_inst("D", "M"));
