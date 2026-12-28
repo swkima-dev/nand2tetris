@@ -6,13 +6,15 @@ const VM_VARIABLE_REGISTERS: [i16; 3] = [13, 14, 15];
 struct Translator {
     jump_label_index: u16,
     hack_instructions: Vec<HackInstruction>,
+    file_name: String,
 }
 
 impl Translator {
-    fn new() -> Self {
+    fn new(file_name: &str) -> Self {
         Self {
             jump_label_index: 0,
             hack_instructions: Vec::new(),
+            file_name: file_name.to_string(),
         }
     }
 
@@ -26,6 +28,13 @@ impl Translator {
                     self.push(assign_inst("M", "D"));
                     self.increment_sp();
                 }
+                Segment::Static => {
+                    self.push(a_inst(format!("{}.{}", self.file_name, index)));
+                    self.push(assign_inst("D", "M"));
+                    self.point_a_to_symbol("SP");
+                    self.push(assign_inst("M", "D"));
+                    self.increment_sp();
+                }
                 Segment::Argument
                 | Segment::Local
                 | Segment::This
@@ -34,10 +43,14 @@ impl Translator {
                 | Segment::Pointer => {
                     self.push_from_segment(segment, index);
                 }
-                _ => unimplemented!(),
             },
             Command::Pop { segment, index } => match segment {
                 Segment::Constant => unreachable!(),
+                Segment::Static => {
+                    self.pop_to_d();
+                    self.push(a_inst(format!("{}.{}", self.file_name, index)));
+                    self.push(assign_inst("M", "D"))
+                }
                 Segment::Argument
                 | Segment::Local
                 | Segment::This
@@ -46,7 +59,6 @@ impl Translator {
                 | Segment::Pointer => {
                     self.pop_to_segment(segment, index);
                 }
-                _ => unimplemented!(),
             },
             Command::Add => {
                 self.pop_to_d();
@@ -220,8 +232,8 @@ impl Translator {
     }
 }
 
-pub fn translate_all(source: &Parser) -> Vec<HackInstruction> {
-    let mut translator = Translator::new();
+pub fn translate_all(file_name: &str, source: &Parser) -> Vec<HackInstruction> {
+    let mut translator = Translator::new(file_name);
 
     translator.push(a_inst("256"));
     translator.push(assign_inst("D", "A"));
