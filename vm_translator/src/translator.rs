@@ -1,3 +1,5 @@
+use std::path::Path;
+
 use crate::hack::{HackInstruction, a_inst, assign_inst, jump_inst, l_inst};
 use crate::parser::{Command, Parser, Segment};
 
@@ -6,15 +8,15 @@ const VM_VARIABLE_REGISTERS: [i16; 3] = [13, 14, 15];
 struct Translator {
     jump_label_index: u16,
     hack_instructions: Vec<HackInstruction>,
-    file_name: String,
+    stem: String,
 }
-
 impl Translator {
-    fn new(file_name: &str) -> Self {
+    fn new(file_path: &Path) -> Self {
+        let stem = file_path.file_stem().unwrap();
         Self {
             jump_label_index: 0,
             hack_instructions: Vec::new(),
-            file_name: file_name.to_string(),
+            stem: stem.to_string_lossy().into_owned(),
         }
     }
 
@@ -29,7 +31,7 @@ impl Translator {
                     self.increment_sp();
                 }
                 Segment::Static => {
-                    self.push(a_inst(format!("{}.{}", self.file_name, index)));
+                    self.push(a_inst(format!("{}.{}", self.stem, index)));
                     self.push(assign_inst("D", "M"));
                     self.point_a_to_symbol("SP");
                     self.push(assign_inst("M", "D"));
@@ -48,7 +50,7 @@ impl Translator {
                 Segment::Constant => unreachable!(),
                 Segment::Static => {
                     self.pop_to_d();
-                    self.push(a_inst(format!("{}.{}", self.file_name, index)));
+                    self.push(a_inst(format!("{}.{}", self.stem, index)));
                     self.push(assign_inst("M", "D"))
                 }
                 Segment::Argument
@@ -232,8 +234,8 @@ impl Translator {
     }
 }
 
-pub fn translate_all(file_name: &str, source: &Parser) -> Vec<HackInstruction> {
-    let mut translator = Translator::new(file_name);
+pub fn translate_all(file_path: &Path, source: &Parser) -> Vec<HackInstruction> {
+    let mut translator = Translator::new(file_path);
 
     translator.push(a_inst("256"));
     translator.push(assign_inst("D", "A"));
