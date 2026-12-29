@@ -3,7 +3,7 @@ use std::path::Path;
 use crate::hack::{HackInstruction, a_inst, assign_inst, jump_inst, l_inst};
 use crate::parser::{Command, Parser, Segment};
 
-const VM_VARIABLE_REGISTERS: [i16; 3] = [13, 14, 15];
+const SCRATCH_REGISTERS: [i16; 3] = [13, 14, 15];
 
 struct Translator {
     jump_label_index: u16,
@@ -221,10 +221,10 @@ impl Translator {
         }
         self.push(a_inst(index.to_string()));
         self.push(assign_inst("D", "D+A"));
-        self.push(a_inst(VM_VARIABLE_REGISTERS[0].to_string()));
+        self.push(a_inst(SCRATCH_REGISTERS[0].to_string()));
         self.push(assign_inst("M", "D"));
         self.pop_to_d();
-        self.push(a_inst(VM_VARIABLE_REGISTERS[0].to_string()));
+        self.push(a_inst(SCRATCH_REGISTERS[0].to_string()));
         self.push(assign_inst("A", "M"));
         self.push(assign_inst("M", "D"));
     }
