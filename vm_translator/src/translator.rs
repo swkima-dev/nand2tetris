@@ -172,7 +172,7 @@ impl Translator {
     }
 
     fn next_branch_label(&mut self) -> String {
-        let label = format!("EQ_BRANCH_{}", self.jump_label_index);
+        let label = format!("COMPARE_END_{}", self.jump_label_index);
         self.jump_label_index += 1;
         label
     }
