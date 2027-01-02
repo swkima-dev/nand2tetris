@@ -44,6 +44,9 @@ pub enum Command {
     And,
     Or,
     Not,
+    Label(String),
+    Goto(String),
+    IfGoto(String),
 }
 
 impl Command {
@@ -77,6 +80,9 @@ impl FromStr for Command {
             ["and"] => Command::And,
             ["or"] => Command::Or,
             ["not"] => Command::Not,
+            ["label", label] => Command::Label(label.to_string()),
+            ["goto", label] => Command::Goto(label.to_string()),
+            ["if-goto", label] => Command::IfGoto(label.to_string()),
             _ => return Err(CommandParseError::InvalidCommand),
         })
     }
@@ -112,7 +118,11 @@ impl Parser {
         if line.trim().is_empty() {
             return Ok(None);
         }
-        let parsed = line.parse();
+        let parsed = line
+            .split_once("//")
+            .map_or(line, |(before, _)| before)
+            .trim()
+            .parse();
         match parsed {
             Ok(command) => Ok(Some(command)),
             Err(e) => Err(e),

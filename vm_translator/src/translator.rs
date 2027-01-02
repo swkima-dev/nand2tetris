@@ -9,6 +9,7 @@ struct Translator {
     jump_label_index: u16,
     hack_instructions: Vec<HackInstruction>,
     stem: String,
+    current_function: String,
 }
 impl Translator {
     fn new(file_path: &Path) -> Self {
@@ -17,6 +18,7 @@ impl Translator {
             jump_label_index: 0,
             hack_instructions: Vec::new(),
             stem: stem.to_string_lossy().into_owned(),
+            current_function: stem.to_string_lossy().into_owned(),
         }
     }
 
@@ -147,6 +149,16 @@ impl Translator {
                 self.push(assign_inst("M", "!M"));
                 self.increment_sp();
             }
+            Command::Label(label) => self.push(l_inst(self.label_to_symbol(label))),
+            Command::Goto(label) => {
+                self.push(a_inst(self.label_to_symbol(label)));
+                self.push(jump_inst("0", "JMP"));
+            }
+            Command::IfGoto(label) => {
+                self.pop_to_d();
+                self.push(a_inst(self.label_to_symbol(label)));
+                self.push(jump_inst("D", "JNE"));
+            }
         }
     }
 
@@ -231,6 +243,10 @@ impl Translator {
 
     fn push(&mut self, instruction: HackInstruction) {
         self.hack_instructions.push(instruction);
+    }
+
+    fn label_to_symbol(&self, label: &str) -> String {
+        format!("{}.{}${}", self.stem, self.current_function, label)
     }
 }
 
